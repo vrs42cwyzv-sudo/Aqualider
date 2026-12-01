@@ -849,6 +849,17 @@ async function bootFB(){
 }
 load();render();
 if(window.FB)bootFB();else window.addEventListener('fb-ready',bootFB,{once:true});
+
+function qrLanding(){let v=null;try{v=new URLSearchParams(location.search).get('v')}catch(e){}if(!v)return;const q=v.split('|');
+  const ts=(()=>{const t=new Date((q[2]||'')+'T'+(q[3]||'00:00')+':00').getTime();return isNaN(t)?Date.now():t})();
+  const head=t=>`<div class="sheet-h"><h2 style="margin:0">${t}</h2><button class="x" onclick="closeModal()">×</button></div>`;
+  let body='';
+  if(q[0]==='T'){const h={t:'v',f:q[1],ts,n:+q[4]||0,may:+q[5]||0,gr:+q[6]||0,pu:+q[7]||0,pm:+q[8]||0,tot:+q[9]||0,moto:+q[10]||0};body=head('Tu ticket')+ticketCli(h,{nombre:q[12]||'Público en general'})}
+  else{const L=q[0]==='L';const d=new Date(ts);body=head(L?'Garrafón llenado':'Garrafón vendido')+`<div class="rcpt">${rcHeadC()}<div class="rc-t">${L?'Agua purificada · llenado':'Venta de garrafón'}</div>${R2('Folio',esc(q[1]||''))}${R2('Fecha',fmtD(ymd(d)))}${R2('Hora',hm(d))}${R2('Producto','Garrafón 20 L')}<div class="rc-f">✓ Garrafón auténtico de Aqua Líder<br>La pureza que manda</div></div>`}
+  openModal(body+`<button type="button" class="os-next" onclick="closeModal()">Pedir garrafones</button>`);
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+}
+setTimeout(qrLanding,300);
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";

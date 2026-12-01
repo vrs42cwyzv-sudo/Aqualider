@@ -932,8 +932,9 @@ function formMov(kind,opts={}){
 }
 
 /* ============ QR ============ */
+const qrURL=parts=>CLIENT_URL+'?v='+encodeURIComponent(parts.map(x=>String(x==null?'':x).replace(/\|/g,' ')).join('|'));
 function qrText(m,folio){const d=new Date(m.ts);const k=TYPES[m.tipo].qr;
-  return `AQUALIDER|${k}|${folio}|${ymd(d)}|${hm(d)}|${m.tipo}|${m.emp}`}
+  return [qrURL([k,folio,ymd(d),hm(d),m.emp]),`AQUALIDER|${k}|${folio}|${ymd(d)}|${hm(d)}|${m.tipo}|${m.emp}`]}
 function showQRs(m){
   const T=TYPES[m.tipo];const d=new Date(m.ts);const isL=T.qr==='L';
   openModal(`
@@ -1021,6 +1022,7 @@ function decodeImage(file){
     const data=cx.getImageData(0,0,cv.width,cv.height);
     const r=window.jsQR?jsQR(data.data,cv.width,cv.height):null;
     if(!r)return document.getElementById('res').innerHTML='<div class="result X"><div class="kind">No se leyó</div><p>Acerca más la cámara y que haya buena luz.</p></div>';
+    const uv=(r.data.match(/[?&]v=([^&#]+)/)||[])[1];if(uv){const q=decodeURIComponent(uv).split('|');if(q[0]==='T')return showScan(q[1]);return showScan(q[1],['AQUALIDER',q[0],q[1],q[2],q[3]])}
     const p=r.data.split('|');if(p[0]==='AQUALIDER'&&p[1]==='C')return showCliScan(p[2]);if(p[0]==='AQUALIDER'&&p[1]==='T'){p[1]='V';p[3]=p[3];p[4]=''}const tk=r.data.match(/Ticket ([A-Z]-\d+)/);if(tk)return showScan(tk[1]);showScan(/^(AQUALIDER|AGUAPURA)$/.test(p[0])?p[2]:r.data,p);
   };img.src=URL.createObjectURL(file);
 }
@@ -1809,7 +1811,8 @@ function ticketLines(m){const d=new Date(m.ts);const c=m.cli?cliById(m.cli):null
 function ticketFolio(m){return m.folios[0]||('T-'+m.id.slice(-6).toUpperCase())}
 function ticketQRTexts(m){const d=new Date(m.ts),c=m.cli?cliById(m.cli):null,n=m.cant,k=m.may||0,g=m.gratis||0;
   const full=['AQUA LIDER - '+plain(S.ciudad),'Ticket '+ticketFolio(m),fmtD(ymd(d))+' '+hm(d),n-k-g>0?`${n-k-g} x $${m.precio||S.precios.normal}`:'',k?`${k} x $${S.precios.mayoreo} mayoreo`:'',g?`${g} gratis por puntos`:'','TOTAL '+money(imp(m)),c?`Puntos ${c.puntos}/${S.lealtad.cada}`:'','Factura con este folio'].filter(Boolean).join('\n');
-  return [full,`AQUA LIDER\nTicket ${ticketFolio(m)}\n${fmtD(ymd(d))} ${hm(d)}\nTOTAL ${money(imp(m))}`,`AQUALIDER|T|${ticketFolio(m)}|${ymd(d)}|${imp(m)}`]}
+  const c2=m.cli?cliById(m.cli):null;const url=qrURL(['T',ticketFolio(m),ymd(d),hm(d),n,k,g,m.precio||S.precios.normal,S.precios.mayoreo,imp(m),m.tipo==='venta_moto'?1:0,m.emp,c2?(c2.negocio||c2.nombre):'']);
+  return [url,full,`AQUA LIDER\nTicket ${ticketFolio(m)}\n${fmtD(ymd(d))} ${hm(d)}\nTOTAL ${money(imp(m))}`,`AQUALIDER|T|${ticketFolio(m)}|${ymd(d)}|${imp(m)}`]}
 function ticketItem(m){const d=new Date(m.ts);return {qr:qrDataURL(ticketQRTexts(m)),kind:'TICKET '+money(imp(m)),f:ticketFolio(m),lbl:'Fecha',fecha:fmtD(ymd(d)),l4:`${m.cant} garrafón(es) · ${hm(d)}`}}
 function showTicket(m,re){const c=m.cli?cliById(m.cli):null;const d=new Date(m.ts);
   const wt=c&&c.tel?`https://wa.me/52${c.tel.slice(-10)}?text=${encodeURIComponent(`*Aqua Líder* · Ticket ${ticketFolio(m)}\n${fmtD(ymd(d))} ${hm(d)}\n${c.nombre}\n${m.cant} garrafón(es) · Total ${money(imp(m))}\nPuntos: ${c.puntos} de ${S.lealtad.cada}`)}`:'';
