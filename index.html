@@ -587,6 +587,20 @@ body:has(#app.cli-mode:not(.hidden)){background:#0d4a7f}
 }
 
 body{background:#0d4a7f}
+.c3biz{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:12px 16px 0;text-align:left;background:#fff;border-radius:20px;padding:14px 16px;border:1px solid var(--line)}
+.c3biz>span{font-size:24px}.c3biz div{flex:1}.c3biz b{display:block;font-size:15px;color:var(--ink)}.c3biz small{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px}.c3biz em{font-style:normal;font-size:22px;color:var(--muted)}
+.credc{background:#2a1f55;color:#fff;border-radius:22px;padding:16px;margin-top:14px}#tOut{margin-top:14px!important}.cc-h b{display:block;font-size:16px}.cc-h small{color:#cfc6f2;font-size:12.5px}
+.cc-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.cc-g span{background:#ffffff14;border-radius:12px;padding:10px 6px;text-align:center;font-size:11px;line-height:1.25;color:#e3ddfb}.cc-g b{display:block;font-size:19px;color:#fff;margin-bottom:2px}
+.chist{background:#fff;border-radius:22px;padding:16px;margin-top:14px}.chist h3{font-size:16px;margin:0 0 6px;color:var(--ink)}
+.ch-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line)}.ch-row:first-of-type{border-top:0}.ch-row div{flex:1;min-width:0}.ch-row b{display:block;font-size:14.5px;color:var(--ink)}.ch-row small{display:block;font-size:12px;color:var(--ink2);margin-top:2px}.ch-row strong{font-size:15px;color:var(--ink)}.ch-row em{font-style:normal;color:var(--muted);font-size:20px}
+.rcpt{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px;color:#0d2a3d;margin:4px 0 0}
+.rc-h{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:6px}.rc-h img{height:34px}.rc-h b{display:block;font-size:16px;letter-spacing:.06em}.rc-h small{display:block;font-size:11.5px;color:#5d7282}
+.rc-t{text-align:center;font-weight:800;font-size:15px;margin:6px 0 8px;padding:6px 0;border-top:1px dashed #b9c9d4;border-bottom:1px dashed #b9c9d4}
+.rc-r{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.rc-r span{color:#4d6474}.rc-r b{text-align:right}.rc-r.rc-big{font-size:16px;padding:6px 0}.rc-r.rc-big b{font-size:18px}
+.rcpt hr{border:0;border-top:1px dashed #b9c9d4;margin:8px 0}.rc-s{font-weight:800;font-size:12.5px;margin-bottom:2px}
+.rc-tb{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}.rc-tb th{text-align:left;font-size:11px;color:#5d7282;border-bottom:1px solid #d5e0e8;padding:4px 2px}.rc-tb td{padding:5px 2px;border-bottom:1px dotted #e1e9ef}.rc-tb td:last-child,.rc-tb th:last-child{text-align:right}
+.rc-f{text-align:center;font-size:12px;color:#5d7282;margin-top:10px}
+select.os-in{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -663,11 +677,13 @@ function vOrdenar(okId){
      ${known?`<button type="button" class="c3addr" data-edit="1"><span>📍</span><div><small>Te lo llevamos a</small><b>${esc(d.dir||'Mi ubicación')}</b></div><em>Cambiar</em></button>`:''}
      <button type="button" class="c3go" id="cbGo"><span id="cbQ">Pedir ${CQ} ${CQ>1?'garrafones':'garrafón'}</span><b id="cbT">${money(CQ*P)}</b></button>
    </section>
+   <button type="button" class="c3biz" id="cbBiz"><span>🏢</span><div><b>¿Tienes un negocio?</b><small>${lsGet('aq_sol')?'Solicitud de crédito enviada · ver estado':'Solicita crédito: recibe tus garrafones y paga después'}</small></div><em>›</em></button>
    <footer class="cli-foot"><b>Aqua Líder</b> · ${ciudad}</footer>
   </div>`);
   const set=v=>{CQ=Math.max(1,Math.min(99,v));cqV.textContent=CQ;cbQ.textContent=`Pedir ${CQ} ${CQ>1?'garrafones':'garrafón'}`;cbT.textContent=money(CQ*P)};
   cqM.onclick=()=>set(CQ-1);cqP.onclick=()=>set(CQ+1);
   document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>orderSheet(+b.dataset.edit,true));
+  cbBiz.onclick=solSheet;
   cbGo.onclick=()=>{const d=cdata();if(!(d.dir||d.loc))return orderSheet(1);if(!d.nom||telD(d.tel).length<10||!cliByTel(d.tel))return orderSheet(2);orderSheet(3)};
 }
 function orderSheet(step,editOnly){
@@ -728,7 +744,7 @@ function orderSheet(step,editOnly){
 
 function vTarjeta(){
   const tel=lsGet('aq_tel');const c=cliByTel(tel);const k=S.lealtad.cada;
-  V(`<div class="cli c3">${cliHero('Mi tarjeta',`Junta ${k} garrafones y el siguiente es <b>gratis</b>`)}
+  V(`<div class="cli c3">${cliHero('Mi cuenta',`Tus puntos, tus tickets y tu crédito`)}
    <div class="cli-sec" id="tWrap"></div>
 
    <footer class="cli-foot"><b>Aqua Líder</b> · La pureza que manda<br>${esc(S.ciudad)}</footer></div>`);
@@ -740,6 +756,7 @@ function vTarjeta(){
       <div class="lc-qr"><div id="lqr"></div><span>Muestra este código al pagar</span></div></div>
       <button type="button" class="btn ghost full" id="tOut" style="margin-top:10px">No soy ${esc(c.nombre.split(' ')[0])}</button>`;
       setTimeout(()=>makeQR(document.getElementById('lqr'),'AQUALIDER|C|'+c.id,150),30);
+      document.getElementById('tOut').insertAdjacentHTML('beforebegin',cuentaExtra(c));bindCuenta(c);
       document.getElementById('tOut').onclick=()=>{lsSet('aq_tel','');show(null)};return}
     w.innerHTML=`<div class="of" style="padding:16px"><h3 style="font-size:17px;margin-bottom:4px">Tu número de WhatsApp</h3><p class="note" style="margin-bottom:10px">Si ya tienes cuenta te reconocemos al momento.</p>
       <input id="tT" class="os-in os-tel" inputmode="tel" placeholder="10 dígitos" value="${esc(tel)}" maxlength="14"><div id="tWho"></div><div class="of-err" id="tE"></div>
@@ -751,6 +768,54 @@ function vTarjeta(){
     tGo.onclick=()=>{const t=telD(tT.value);let cc=cliByTel(t);if(!cc){const nm=(document.getElementById('tN')||{}).value||'';if(!nm.trim()){tE.textContent='Escribe tu nombre para registrarte.';tE.style.display='block';return}cc=newCli(nm.trim(),t);save();lsSet('aq_nom',cc.nombre);toast('¡Listo! Ya tienes tu tarjeta')}
       lsSet('aq_tel',t);show(cc)}};
   show(c);
+  if(c)ensureCli(tel).then(d=>{if(d&&TAB==='tarjeta'&&document.getElementById('tWrap')&&document.getElementById('modal').classList.contains('hidden'))show(cliByTel(tel))});
+}
+
+/* ===== Mi cuenta: crédito y tickets ===== */
+const GIROS=['Tienda / abarrotes','Restaurante / fonda','Oficina','Escuela','Taller','Gimnasio','Consultorio','Otro'];
+const R2=(l,v,b)=>`<div class="rc-r ${b?'rc-big':''}"><span>${l}</span><b>${v}</b></div>`;
+function rcHeadC(){const BIG=document.querySelector('.lg-drop').src;return `<div class="rc-h"><img src="${BIG}" alt=""><div><b>AQUA LÍDER</b><small>${esc(S.ciudad)}</small></div></div>`}
+function histLbl(h){return h.t==='v'?`${h.n} ${h.n>1?'garrafones':'garrafón'}`:h.t==='c'?`${h.n} ${h.n>1?'garrafones':'garrafón'} a crédito`:h.t==='p'?`Pago de ${h.n} ${h.n>1?'garrafones':'garrafón'}`:`${h.r} envase(s) devuelto(s)`}
+function ticketCli(h,c){const d=new Date(h.ts);const tit={v:'Ticket de venta',c:'Entrega a crédito',p:'Pago de crédito',e:'Devolución de envases'}[h.t];let body='';
+  if(h.t==='v'){const nn=h.n-(h.may||0)-(h.gr||0);const rows=[nn>0?[nn,'Garrafón 20 L',h.pu,nn*h.pu]:null,h.may?[h.may,'Garrafón 20 L mayoreo',h.pm,h.may*h.pm]:null,h.gr?[h.gr,'Garrafón gratis por puntos',0,0]:null].filter(Boolean);
+    body=`<table class="rc-tb"><thead><tr><th>Cant.</th><th>Producto</th><th>Precio</th><th>Importe</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>$${r[2]}</td><td>${money(r[3])}</td></tr>`).join('')}</tbody></table>`+R2(`Total · ${h.n} garrafón(es)`,money(h.tot),1)}
+  if(h.t==='c')body=R2('Garrafones entregados',h.n)+R2('Precio c/u','$'+h.pu)+R2('Importe a crédito',money(h.tot),1)+R2('Envases recogidos',h.r||0);
+  if(h.t==='p')body=R2('Garrafones pagados',h.n)+R2('Pago',money(h.tot),1);
+  if(h.t==='e')body=R2('Envases devueltos',h.r,1);
+  const saldo=h.t!=='v'?`<hr><div class="rc-s">Saldo después de este movimiento</div>${R2('Envases en tu poder',h.env)}${R2('Garrafones por pagar',h.dg)}${R2('Adeudo',money(h.debe),1)}`:'';
+  return `<div class="rcpt">${rcHeadC()}<div class="rc-t">${tit}</div>${R2('Folio',esc(h.f))}${R2('Fecha',fmtD(ymd(d))+' '+hm(d))}${R2('Cliente',esc(c.negocio||c.nombre))}<hr>${body}${saldo}<div class="rc-f">${h.t==='v'?(h.moto?'Entrega a domicilio':'Venta en tienda')+' · ':''}Gracias por tu preferencia</div></div>`}
+function cuentaExtra(c){const H=(c.hist||[]).slice().sort((a,b)=>b.ts-a.ts);const cr=c.cred||{env:0,dg:0,debe:0};
+  return `${c.credito?`<div class="credc"><div class="cc-h"><b>Cuenta de crédito</b><small>${esc(c.negocio||c.nombre)}</small></div><div class="cc-g"><span><b>${cr.env}</b>envases en tu poder</span><span><b>${cr.dg}</b>garrafones por pagar</span><span><b>${money(cr.debe)}</b>adeudo</span></div></div>`:''}
+   <div class="chist"><h3>Mis compras</h3>${H.length?H.map((h,i)=>`<button type="button" class="ch-row" data-h="${i}"><div><b>${histLbl(h)}</b><small>${fmtD(ymd(new Date(h.ts)))} · ${hm(new Date(h.ts))} · ${esc(h.f)}</small></div><strong>${h.t==='e'?'':money(h.tot)}</strong><em>›</em></button>`).join(''):'<p class="note">Aquí aparecen tus tickets cada vez que compres.</p>'}</div>`}
+function bindCuenta(c){const H=(c.hist||[]).slice().sort((a,b)=>b.ts-a.ts);document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const h=H[+b.dataset.h];
+  openModal(`<div class="sheet-h"><h2 style="margin:0">Mi ticket</h2><button class="x" onclick="closeModal()">×</button></div>${ticketCli(h,c)}<button type="button" class="os-next" onclick="closeModal()">Listo</button>`)})}
+function solSheet(){
+  const prev=lsGet('aq_sol');const head=t=>`<div class="sheet-h"><h2 style="margin:0">${t}</h2><button class="x" onclick="closeModal()">×</button></div>`;
+  if(prev){openModal(`${head('Crédito para negocios')}<div class="os-hi"><span>📝</span><div><b>Ya enviaste tu solicitud</b><small id="solSt">Consultando…</small></div></div><button type="button" class="os-next" id="solNew">Hacer una solicitud nueva</button>`);
+    const st=t=>{const e=document.getElementById('solSt');if(e)e.textContent=t};
+    if(window.FB&&ME)FB.getDoc(FB.doc(FB.db,'solicitudes',prev)).then(x=>{if(!x.exists())return st('En revisión. Te contactamos por WhatsApp.');const e=x.data().estado;st(e==='aprobada'?'¡Aprobada! Ya puedes pedir y pagar después.':e==='rechazada'?'No fue aprobada. Escríbenos para más información.':'En revisión. Te contactamos por WhatsApp.')}).catch(()=>st('En revisión. Te contactamos por WhatsApp.'));else st('En revisión. Te contactamos por WhatsApp.');
+    document.getElementById('solNew').onclick=()=>{lsSet('aq_sol','');solSheet()};return}
+  const d=cdata();
+  openModal(`${head('Crédito para negocios')}<p class="note" style="margin:0 2px 10px">Recibe tus garrafones y paga después. Llena tus datos y te contactamos por WhatsApp.</p>
+   <input id="sbN" class="os-in" placeholder="Nombre del negocio">
+   <select id="sbG" class="os-in"><option value="">Giro del negocio</option>${GIROS.map(g=>`<option>${g}</option>`).join('')}</select>
+   <input id="sbGo" class="os-in" placeholder="¿Cuál es el giro?" style="display:none">
+   <input id="sbR" class="os-in" placeholder="Nombre del responsable" value="${esc(d.nom)}">
+   <input id="sbT" class="os-in os-tel" inputmode="tel" placeholder="WhatsApp (10 dígitos)" value="${esc(d.tel)}" maxlength="14">
+   <input id="sbD" class="os-in" placeholder="Dirección del negocio (calle, número, colonia)" value="${esc(d.dir)}">
+   <input id="sbS" class="os-in" inputmode="numeric" placeholder="Garrafones por semana, aprox. (opcional)">
+   <div class="of-err" id="sbE"></div>
+   <button type="button" class="os-confirm" id="sbOk"><span>Enviar solicitud</span><b>💬</b></button>`);
+  const err=t=>{sbE.textContent=t;sbE.style.display='block'};
+  sbG.onchange=()=>{sbGo.style.display=sbG.value==='Otro'?'block':'none'};
+  sbOk.onclick=()=>{const neg=sbN.value.trim(),res=sbR.value.trim(),tel=telD(sbT.value);const giro=sbG.value==='Otro'?(sbGo.value.trim()||'Otro'):sbG.value;
+    if(!neg)return err('Escribe el nombre del negocio.');if(!giro)return err('Elige el giro del negocio.');if(!res)return err('Escribe el nombre del responsable.');if(tel.length<10)return err('Escribe un WhatsApp de 10 dígitos.');if(sbD.value.trim().length<5)return err('Escribe la dirección del negocio: calle, número y colonia.');
+    const id='S-'+Date.now().toString(36).toUpperCase();const x={id,ts:Date.now(),negocio:neg,giro,responsable:res,tel,dir:sbD.value.trim(),semana:sbS.value.trim(),estado:'nueva'};
+    fbWrite('solicitudes',id,x,'No se pudo enviar la solicitud. Revisa tu internet.');lsSet('aq_sol',id);
+    const wa=telD(S.waPatron||'');const msg=`Hola, quiero solicitar crédito en Aqua Líder.\nNegocio: ${neg}\nGiro: ${giro}\nResponsable: ${res}\nWhatsApp: ${tel}${x.dir?'\nDirección: '+x.dir:''}${x.semana?'\nGarrafones por semana: '+x.semana:''}`;
+    const url=wa.length>=10?`https://wa.me/52${wa.slice(-10)}?text=${encodeURIComponent(msg)}`:'';if(url)window.open(url,'_blank');
+    openModal(`${head('¡Solicitud enviada!')}<div class="os-hi"><span>✅</span><div><b>${esc(neg)}</b><small>Revisamos tu solicitud y te contactamos por WhatsApp.</small></div></div>${url?`<a class="os-next" style="display:block;text-align:center;text-decoration:none" href="${url}" target="_blank" rel="noopener">Enviar también por WhatsApp</a>`:''}<button type="button" class="os-next" onclick="closeModal()">Listo</button>`);
+    if(TAB==='ordenar')vOrdenar()};
 }
 
 function openModal(h){document.getElementById('sheet').innerHTML=h;document.getElementById('modal').classList.remove('hidden')}
@@ -758,7 +823,7 @@ function closeModal(){document.getElementById('modal').classList.add('hidden')}
 const ICONS={ordenar:'<path d="M3 4h2l2.5 11h11L21 7H7"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>',tarjeta:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'};
 let TAB=location.hash==='#tarjeta'?'tarjeta':'ordenar';
 function render(){
-  document.getElementById('tabs').innerHTML=[['ordenar','Pedir'],['tarjeta','Mi tarjeta']].map(([k,l])=>`<button class="${TAB===k?'on':''}" data-t="${k}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg></span>${l}</button>`).join('');
+  document.getElementById('tabs').innerHTML=[['ordenar','Pedir'],['tarjeta','Mi cuenta']].map(([k,l])=>`<button class="${TAB===k?'on':''}" data-t="${k}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg></span>${l}</button>`).join('');
   document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render();window.scrollTo(0,0)});
   (TAB==='tarjeta'?vTarjeta:vOrdenar)();
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{TAB=b.dataset.go;render();window.scrollTo(0,0)});
@@ -777,7 +842,7 @@ function addPedido(p){p.id='P-'+Date.now().toString(36).toUpperCase().slice(-6);
 const quiet=()=>{if(document.getElementById('modal').classList.contains('hidden')&&!(document.activeElement&&/INPUT/.test(document.activeElement.tagName)))render()};
 async function bootFB(){
   try{const cr=await FB.signInAnonymously(FB.auth);ME=cr.user.uid;PEND.splice(0).forEach(f=>f())}catch(e){console.error(e);toast('Sin conexión. Revisa tu internet.');return}
-  try{const c=await FB.getDoc(FB.doc(FB.db,'config','general'));if(c.exists()){const d=c.data();['precios','lealtad','ciudad'].forEach(k=>{if(d[k]!=null)S[k]=d[k]})}}catch(e){}
+  try{const c=await FB.getDoc(FB.doc(FB.db,'config','general'));if(c.exists()){const d=c.data();['precios','lealtad','ciudad','waPatron'].forEach(k=>{if(d[k]!=null)S[k]=d[k]})}}catch(e){}
   const t=lsGet('aq_tel');if(t){FETCHED.add(telD(t));await ensureCli(t)}
   FB.onSnapshot(FB.query(FB.collection(FB.db,'pedidos'),FB.where('uid','==',ME)),s=>{const arr=[];s.forEach(d=>arr.push(d.data()));S.pedidos=arr;quiet()},e=>console.error(e));
   quiet();
